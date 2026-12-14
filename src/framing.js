@@ -143,6 +143,51 @@ export async function cropOpaqueProductHeroToSubject(
   return { bytes, analysis, crop, centeredObjectX, centeredObjectY };
 }
 
+export async function frameSquareStudioProductHero(
+  source,
+  {
+    width = 1600,
+    height = 900,
+    topMargin = 36,
+    trimEdges = 4,
+    bottomFlush = false,
+    format = "jpeg",
+    quality = 92,
+  } = {},
+) {
+  const analysis = await analyzeNeutralBackgroundProductImage(source);
+  if (!analysis.isNeutralBackgroundProduct) return null;
+
+  const isNearWhite = analysis.background.r >= 244 && analysis.background.g >= 244 && analysis.background.b >= 244;
+  const background = isNearWhite ? { r: 255, g: 255, b: 255 } : analysis.background;
+  let pipe = sharp(source, { animated: true }).rotate().flatten({ background });
+  if (trimEdges > 0) {
+    const meta = await sharp(source, { animated: true }).rotate().metadata();
+    if ((meta.width || 0) > trimEdges * 2 && (meta.height || 0) > trimEdges * 2) {
+      pipe = pipe.extract({
+        left: trimEdges,
+        top: trimEdges,
+        width: meta.width - trimEdges * 2,
+        height: meta.height - trimEdges * 2,
+      });
+    }
+  }
+  const innerWidth = Math.max(1, width - topMargin * 2);
+  const innerHeight = Math.max(1, bottomFlush ? height - topMargin : height - topMargin * 2);
+  const resized = await pipe
+    .resize({ width: innerWidth, height: innerHeight, fit: "inside", kernel: sharp.kernel.lanczos3 })
+    .toBuffer();
+
+  const bytes = await encodeFormat(
+    sharp({ create: { width, height, channels: 3, background } })
+      .composite([{ input: resized, gravity: bottomFlush ? "south" : "centre" }])
+      .toColorspace("srgb"),
+    { format, quality },
+  ).toBuffer();
+
+  return { bytes, analysis, background };
+}
+
 export async function analyzeNeutralBackgroundProductImage(source) {
   const { data, info } = await sharp(source, { animated: true })
     .rotate()
