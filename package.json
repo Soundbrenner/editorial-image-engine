@@ -1,0 +1,27 @@
+{
+  "name": "@soundbrenner/editorial-image-engine",
+  "version": "1.0.0",
+  "description": "Shared multi-provider editorial image generation, forensic AI-giveaway QA, and smart product framing engine.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./providers": "./src/providers.js",
+    "./qa": "./src/qa.js",
+    "./framing": "./src/framing.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "sharp": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "sharp": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
