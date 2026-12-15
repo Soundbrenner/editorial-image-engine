@@ -1,6 +1,6 @@
 {
   "name": "@soundbrenner/editorial-image-engine",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Shared multi-provider editorial image generation, forensic AI-giveaway QA, and smart product framing engine.",
   "type": "module",
   "main": "./src/index.js",

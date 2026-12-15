@@ -27,6 +27,7 @@ export async function checkForensicAiGiveaway({
   mimeType = "image/jpeg",
   openaiApiKey,
   model = DEFAULT_MODELS.qaModel,
+  reasoningEffort = "low",
   fetchImpl = fetch,
   logger = console,
 } = {}) {
@@ -44,6 +45,7 @@ export async function checkForensicAiGiveaway({
         },
         body: JSON.stringify({
           model,
+          ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
           response_format: { type: "json_object" },
           messages: [
             {
@@ -87,6 +89,7 @@ export async function runEditorialDefectCheck({
   mimeType = "image/jpeg",
   openaiApiKey,
   model = DEFAULT_MODELS.qaModel,
+  reasoningEffort = "low",
   styleLabel = "",
   styleKind = "photographic",
   stylePrompt = "",
@@ -129,6 +132,7 @@ export async function runEditorialDefectCheck({
         },
         body: JSON.stringify({
           model,
+          ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: "You are a strict editorial photo and art director. Return valid JSON only." },
@@ -168,7 +172,7 @@ export async function runEditorialDefectCheck({
   }
 
   if (isPhoto && baseReview.approved) {
-    const forensic = await checkForensicAiGiveaway({ buffer, mimeType, openaiApiKey, model, fetchImpl, logger });
+    const forensic = await checkForensicAiGiveaway({ buffer, mimeType, openaiApiKey, model, reasoningEffort, fetchImpl, logger });
     if (forensic.looksAiGenerated) {
       const reason = forensic.reason || "Forensic check flagged an AI-generated giveaway.";
       return {
@@ -198,6 +202,7 @@ export async function generateEditorialHeroWithQa({
   fallbackStyleLabel = null,
   keys = {},
   models = {},
+  qaReasoningEffort = "low",
   maxRetries = 2,
   falImageSize = "landscape_16_9",
   googleAspectRatio = "16:9",
@@ -254,6 +259,7 @@ export async function generateEditorialHeroWithQa({
       mimeType: lastResult.mimeType,
       openaiApiKey: keys.openaiApiKey,
       model: qaModel,
+      reasoningEffort: qaReasoningEffort,
       styleLabel: currentStyleLabel,
       styleKind,
       stylePrompt,

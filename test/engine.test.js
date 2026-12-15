@@ -82,6 +82,7 @@ test("generateEditorialHeroWithQa catches forensic AI giveaway, retries with tar
       return { ok: true, arrayBuffer: async () => TINY_JPG };
     }
     if (url === "https://api.openai.com/v1/chat/completions") {
+      assert.equal(body.reasoning_effort, "low");
       const userText = body.messages?.[1]?.content?.[0]?.text ?? "";
       if (userText.includes("Does ANYTHING in this photograph give away")) {
         forensicCount += 1;
